@@ -24,9 +24,14 @@ def main() -> int:
         return 1
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
+    path = os.path.join(out_dir, "entry.txt")
+    with open(path, "w", encoding="utf-8") as f:
         f.write(ENTRY)
-    print(f"wrote {len(ENTRY)} chars to {out_dir}/entry.txt")
+    # Verify the round trip: what landed on disk must be the exact line.
+    with open(path, encoding="utf-8") as f:
+        written = f.read()
+    assert written == ENTRY, "entry.txt on disk differs from the recipe line"
+    print(f"wrote {len(ENTRY)} chars to {path} (verified)")
     return 0
 
 if __name__ == "__main__":
